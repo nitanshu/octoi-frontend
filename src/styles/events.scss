@@ -1,0 +1,369 @@
+$bg-page: #f8fafc;
+$bg-surface: #ffffff;
+$bg-muted: #f1f5f9;
+$text-primary: #0f172a;
+$text-secondary: #475569;
+$text-muted: #64748b;
+$border-color: #e2e8f0;
+$border-strong: #cbd5e1;
+
+$upvote-bg: #ecfdf5;
+$upvote-text: #047857;
+$upvote-border: #10b981;
+
+$downvote-bg: #fef2f2;
+$downvote-text: #b91c1c;
+$downvote-border: #ef4444;
+
+$font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+@keyframes octoi-pulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.octoi-shell {
+  min-height: 100vh;
+  background-color: $bg-page;
+  color: $text-primary;
+  font-family: $font-sans;
+}
+
+.octoi-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid $border-color;
+
+  &__inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__subtitle {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    color: $text-muted;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+}
+
+.octoi-badge {
+  display: inline-block;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  border-radius: 6px;
+  background-color: $text-primary;
+  color: $bg-surface;
+}
+
+.octoi-stat-pill {
+  font-size: 0.85rem;
+  color: #334155;
+  background-color: $bg-muted;
+  border: 1px solid $border-color;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+}
+
+.octoi-main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.octoi-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+
+  &__search {
+    flex: 1 1 260px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    border: 1px solid $border-strong;
+    background-color: $bg-surface;
+    color: $text-primary;
+    outline: none;
+
+    &:focus {
+      border-color: #2563eb;
+    }
+  }
+
+  &__filters {
+    display: inline-flex;
+    background-color: $border-color;
+    padding: 3px;
+    border-radius: 8px;
+    gap: 2px;
+  }
+
+  &__filter-btn {
+    border: none;
+    background: transparent;
+    color: $text-secondary;
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+
+    &--active {
+      background-color: $bg-surface;
+      color: $text-primary;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+  }
+}
+
+.octoi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.octoi-card {
+  background-color: $bg-surface;
+  border: 1px solid $border-color;
+  border-radius: 12px;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: $border-strong;
+    box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.14);
+    transform: translateY(-1px);
+  }
+
+  &--skeleton {
+    height: 136px;
+    background-color: $bg-page;
+    animation: octoi-pulse 1.4s ease-in-out infinite;
+  }
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: $text-primary;
+    text-align: left;
+  }
+
+  &__score {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    background-color: $bg-muted;
+    color: $text-secondary;
+
+    &--positive {
+      background-color: $upvote-bg;
+      color: $upvote-text;
+    }
+
+    &--negative {
+      background-color: $downvote-bg;
+      color: $downvote-text;
+    }
+  }
+
+  &__metrics {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #334155;
+  }
+
+  &__breakdown {
+    color: $text-muted;
+  }
+
+  &__bar {
+    height: 5px;
+    width: 100%;
+    border-radius: 999px;
+    background-color: #fee2e2;
+    overflow: hidden;
+  }
+
+  &__bar-fill {
+    height: 100%;
+    background-color: $upvote-border;
+    transition: width 0.25s ease;
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+}
+
+.octoi-vote-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: $bg-surface;
+  color: #1e293b;
+  border: 1px solid $border-strong;
+  transition: all 0.15s ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  &--upvote-active {
+    background-color: $upvote-bg;
+    color: $upvote-text;
+    border-color: $upvote-border;
+  }
+
+  &--downvote-active {
+    background-color: $downvote-bg;
+    color: $downvote-text;
+    border-color: $downvote-border;
+  }
+}
+
+.octoi-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background-color: $downvote-bg;
+  border: 1px solid #fecaca;
+  color: $downvote-text;
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+
+  &__dismiss {
+    border: 1px solid #fca5a5;
+    background-color: $bg-surface;
+    color: $downvote-text;
+    border-radius: 6px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.octoi-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  background-color: $bg-surface;
+  border: 1px dashed $border-strong;
+  border-radius: 12px;
+
+  &__title {
+    margin: 0;
+    font-weight: 600;
+    color: #1e293b;
+  }
+
+  &__hint {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: $text-muted;
+  }
+}
+
+.octoi-auth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5rem 1rem;
+  gap: 1rem;
+
+  &__header {
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  &__title {
+    margin: 0.5rem 0 0.25rem;
+    font-size: 1.5rem;
+    color: $text-primary;
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-size: 0.9rem;
+    color: $text-muted;
+  }
+
+  &__toggle {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+}

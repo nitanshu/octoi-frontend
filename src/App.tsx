@@ -1,148 +1,92 @@
-import { useEffect, useState } from "react";
-import { Show, SignIn, SignUp, UserButton, useAuth } from "@clerk/react";
-import { apiClient } from "./lib/apiClient";
+import { Show } from "@clerk/react";
+import { useEvents } from "./hooks/useEvents";
+import { AuthGate } from "./components/AuthGate";
+import { TopBar } from "./components/TopBar";
+import { EventsToolbar } from "./components/EventsToolbar";
+import { EventCard } from "./components/EventCard";
+import "./styles/events.scss";
 
-type EventItem = {
-  id: number;
-  title: string;
-  upvotes_count: number;
-  downvotes_count: number;
-  total_votes_count: number;
-  current_user_vote: "upvote" | "downvote" | null;
-};
-
-function EventsList() {
-  const { getToken } = useAuth();
-  const [events, setEvents] = useState<EventItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [votingId, setVotingId] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    apiClient
-      .get<EventItem[]>("/api/events", getToken)
-      .then(setEvents)
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, [getToken]);
-
-  const handleVote = async (eventId: number, direction: "upvote" | "downvote") => {
-    try {
-      setVotingId(eventId);
-      setError(null);
-
-      const updated = await apiClient.post<EventItem>(
-        `/api/events/${eventId}/${direction}`,
-        getToken
-      );
-
-      setEvents((prev) =>
-        prev.map((ev) => (ev.id === updated.id ? updated : ev))
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Vote failed");
-    } finally {
-      setVotingId(null);
-    }
-  };
-
-  if (loading) {
-    return <p>Loading events...</p>;
-  }
+function EventsDashboard() {
+  const {
+    events,
+    filteredEvents,
+    votedCount,
+    loading,
+    votingId,
+    error,
+    clearError,
+    search,
+    setSearch,
+    filter,
+    setFilter,
+    vote,
+  } = useEvents();
 
   return (
-    <div style={{ maxWidth: 640, margin: "2rem auto", padding: "0 1rem" }}>
-      <header
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "1.5rem",
-        }}
-      >
-        <h1>Events</h1>
-        <UserButton />
-      </header>
+    <>
+      <TopBar votedCount={votedCount} totalEvents={events.length} />
 
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
+      <main className="octoi-main">
+        <EventsToolbar
+          search={search}
+          onSearchChange={setSearch}
+          filter={filter}
+          onFilterChange={setFilter}
+        />
 
-      <div style={{ display: "grid", gap: "1rem" }}>
-        {events.map((event) => (
-          <div
-            key={event.id}
-            style={{
-              border: "1px solid #ddd",
-              borderRadius: 8,
-              padding: "1rem",
-              textAlign: "center",
-            }}
-          >
-            <h3 style={{ marginTop: 0 }}>{event.title}</h3>
-            <p>
-              Total Votes: <strong>{event.total_votes_count}</strong> (👍{" "}
-              {event.upvotes_count} | 👎 {event.downvotes_count})
-            </p>
-            <div style={{ display: "flex", justifyContent: "center", gap: "0.5rem" }}>
-              <button
-                type="button"
-                disabled={votingId === event.id}
-                onClick={() => handleVote(event.id, "upvote")}
-                style={{
-                  fontWeight: event.current_user_vote === "upvote" ? "bold" : "normal",
-                }}
-              >
-                Upvote {event.current_user_vote === "upvote" ? "✓" : ""}
-              </button>
-              <button
-                type="button"
-                disabled={votingId === event.id}
-                onClick={() => handleVote(event.id, "downvote")}
-                style={{
-                  fontWeight: event.current_user_vote === "downvote" ? "bold" : "normal",
-                }}
-              >
-                Downvote {event.current_user_vote === "downvote" ? "✓" : ""}
-              </button>
-            </div>
+        {error && (
+          <div role="alert" className="octoi-error">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={clearError}
+              className="octoi-error__dismiss"
+            >
+              Dismiss
+            </button>
           </div>
-        ))}
-      </div>
-    </div>
+        )}
+
+        {loading ? (
+          <div className="octoi-grid">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div key={idx} className="octoi-card octoi-card--skeleton" />
+            ))}
+          </div>
+        ) : filteredEvents.length === 0 ? (
+          <div className="octoi-empty">
+            <p className="octoi-empty__title">No matching events found</p>
+            <p className="octoi-empty__hint">
+              Try clearing your search or switching back to All events.
+            </p>
+          </div>
+        ) : (
+          <div className="octoi-grid">
+            {filteredEvents.map((event) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                isBusy={votingId === event.id}
+                onVote={vote}
+              />
+            ))}
+          </div>
+        )}
+      </main>
+    </>
   );
 }
 
 export default function App() {
-  const [authView, setAuthView] = useState<"sign-in" | "sign-up">("sign-in");
-
   return (
-    <>
+    <div className="octoi-shell">
       <Show when="signed-out">
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            marginTop: "3rem",
-            gap: "1rem",
-          }}
-        >
-          {authView === "sign-in" ? <SignIn /> : <SignUp />}
-          <button
-            type="button"
-            onClick={() =>
-              setAuthView(authView === "sign-in" ? "sign-up" : "sign-in")
-            }
-          >
-            {authView === "sign-in"
-              ? "Need an account? Sign up"
-              : "Already have an account? Sign in"}
-          </button>
-        </div>
+        <AuthGate />
       </Show>
 
       <Show when="signed-in">
-        <EventsList />
+        <EventsDashboard />
       </Show>
-    </>
+    </div>
   );
 }
