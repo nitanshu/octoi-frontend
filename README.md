@@ -27,7 +27,7 @@ cd octoi-frontend
 
 ## Prerequisites
 
-* **Node.js** `20+` and **npm**
+* **Node.js** `20.19+` (or `22.12+`) and **npm**
 * **Clerk Account:** A Publishable Key (`pk_test_...` or `pk_live_...`) from the **same** Clerk application instance used by the Rails backend.
 * **Octoi Backend API:** Running instance of the Rails API server (default: `http://localhost:3000`).
 
@@ -92,6 +92,7 @@ octoi-frontend/
    ```bash
    cp .env.example .env # or create .env with VITE_API_BASE_URL and VITE_CLERK_PUBLISHABLE_KEY
    ```
+   Then set `VITE_CLERK_PUBLISHABLE_KEY` in `.env` (the app will throw at startup if it is empty).
 
 3. **Start the development server:**
    ```bash
